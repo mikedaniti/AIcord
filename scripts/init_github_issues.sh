@@ -101,36 +101,21 @@ git push -u origin main 2>/dev/null || true
 echo ""
 echo "--- Creating milestones (sprints) ---"
 
-create_milestone() {
-    local title="$1"
-    local description="$2"
-    local existing
-    existing=$("$GH" api "repos/$REPO/milestones" --paginate --jq ".[] | select(.title == \"$title\") | .number" 2>/dev/null || true)
-    if [ -n "$existing" ]; then
-        echo "  Milestone exists: $title (#$existing)"
-        echo "$existing"
-    else
-        local num
-        num=$("$GH" api "repos/$REPO/milestones" -X POST -f title="$title" -f description="$description" -f state="open" --jq '.number')
-        echo "  Created milestone: $title (#$num)" >&2
-        echo "$num"
-    fi
-}
-
-# Capture milestone numbers
-MS1=$(create_milestone "S1: Infrastructure Bootstrap (Weeks 1-2)" "All infrastructure provisioned. Dev environments working. Auth registration/login functional. Service template and logging standards established." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS2=$(create_milestone "S2: Core Messaging Begins (Weeks 3-4)" "Users can register, login (email + OAuth), create/join servers, and send messages via WebSocket. Web client shell with basic messaging." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS3=$(create_milestone "S3: Core Messaging + Threads + Permissions (Weeks 5-6)" "Full channel/thread CRUD. Edit/delete/reply messages. Role and permission system functional. Thread view in web client." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS4=$(create_milestone "S4: M1 Complete - Core Messaging (Weeks 7-8)" "Milestone 1 complete. Full messaging: send/edit/delete/reply/react, file uploads, presence, unread tracking, permissions enforced. Web client fully functional." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS5=$(create_milestone "S5: AI Foundation Begins (Weeks 9-10)" "AI Pipeline operational. Embeddings generated for all messages. Inference cache and model routing working. Desktop client shipping. Mobile messaging MVP started." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS6=$(create_milestone "S6: M2 Complete - AI Foundation (Weeks 11-12)" "Milestone 2 complete. AI Pipeline fully operational with tiered latency, cost controls, graceful degradation. Monitoring/alerting/tracing/rate-limiting operational." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS7=$(create_milestone "S7: Summarization + Search Begins (Weeks 13-14)" "Thread summarization working (auto + on-demand). Search indices populated. Query understanding parsing natural-language queries. Web client renders summaries." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS8=$(create_milestone "S8: M3 Complete - Summarization + Search (Weeks 15-16)" "Milestone 3 complete. Full summarization and search with hybrid retrieval, answer synthesis, authority ranking, and permissions." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS9=$(create_milestone "S9: Moderation Begins (Weeks 17-18)" "Moderation pipeline operational. Tier 1 auto-resolve and Tier 2 flag-and-hold working end-to-end. Appeal flow implemented. Dashboard UI started." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS10=$(create_milestone "S10: M4 Complete - Moderation (Weeks 19-20)" "Milestone 4 complete. Full moderation: Tier 1 + 2, dashboard with actions, norm calibration, appeal flow, audit logs. Security hardening and GDPR compliance." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS11=$(create_milestone "S11: Digest + Polish Begins (Weeks 21-22)" "Notification classification and relevance scoring working. Daily digest generation operational. Digest UI on web. Push notifications for Tier 1 events." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS12=$(create_milestone "S12: M5 Complete - Digest + Polish (Weeks 23-24)" "Milestone 5 complete. All Phase 1 features polished. Edge cases handled. Performance optimized. UX refined across all clients." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
-MS13=$(create_milestone "S13: M6 Launch (Weeks 25-26)" "Launch. All readiness criteria verified. Load and chaos tests passed. Incident response operational. Public beta begins." 2>&1 | tee /dev/stderr | grep -oP '\d+$' | tail -1)
+# Milestone titles (gh issue create --milestone needs exact title)
+MS1="S1: Infrastructure Bootstrap (Weeks 1-2)"
+MS2="S2: Core Messaging Begins (Weeks 3-4)"
+MS3="S3: Core Messaging + Threads + Permissions (Weeks 5-6)"
+MS4="S4: M1 Complete - Core Messaging (Weeks 7-8)"
+MS5="S5: AI Foundation Begins (Weeks 9-10)"
+MS6="S6: M2 Complete - AI Foundation (Weeks 11-12)"
+MS7="S7: Summarization + Search Begins (Weeks 13-14)"
+MS8="S8: M3 Complete - Summarization + Search (Weeks 15-16)"
+MS9="S9: Moderation Begins (Weeks 17-18)"
+MS10="S10: M4 Complete - Moderation (Weeks 19-20)"
+MS11="S11: Digest + Polish Begins (Weeks 21-22)"
+MS12="S12: M5 Complete - Digest + Polish (Weeks 23-24)"
+MS13="S13: M6 Launch (Weeks 25-26)"
+echo "  Milestones already exist, using titles for issue assignment."
 
 # --- Create Labels ------------------------------------------------------------
 echo ""
